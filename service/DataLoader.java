@@ -8,16 +8,16 @@ public class DataLoader {
 
         int id = 1;
 
-        service.addPaper(new Paper(id++, "Attention Is All You Need", "Machine Learning", 2017, 120000));
-        service.addPaper(new Paper(id++, "BERT: Pre-training of Deep Bidirectional Transformers", "Machine Learning", 2018, 95000));
-        service.addPaper(new Paper(id++, "Deep Residual Learning for Image Recognition", "Computer Vision", 2016, 180000));
-        service.addPaper(new Paper(id++, "AlexNet: ImageNet Classification with Deep CNN", "Computer Vision", 2012, 150000));
-        service.addPaper(new Paper(id++, "GANs: Generative Adversarial Networks", "Machine Learning", 2014, 110000));
-        service.addPaper(new Paper(id++, "YOLO: Real-Time Object Detection", "Computer Vision", 2016, 35000));
-        service.addPaper(new Paper(id++, "Graph Neural Networks: A Review", "Artificial Intelligence", 2020, 15000));
-        service.addPaper(new Paper(id++, "Reinforcement Learning: An Introduction", "Machine Learning", 2018, 50000));
-        service.addPaper(new Paper(id++, "Transformers in Vision: A Survey", "Computer Vision", 2021, 8000));
-        service.addPaper(new Paper(id++, "Neural Architecture Search", "Artificial Intelligence", 2019, 9000));
+        service.addPaper(new Paper(id++, "Attention Is All You Need", "Machine Learning", 2017, 120000, "https://arxiv.org/abs/1706.03762"));
+        service.addPaper(new Paper(id++, "BERT: Pre-training of Deep Bidirectional Transformers", "Machine Learning", 2018, 95000, "https://arxiv.org/abs/1810.04805"));
+        service.addPaper(new Paper(id++, "Deep Residual Learning for Image Recognition", "Computer Vision", 2016, 180000, "https://arxiv.org/abs/1512.03385"));
+        service.addPaper(new Paper(id++, "AlexNet: ImageNet Classification with Deep CNN", "Computer Vision", 2012, 150000, "https://papers.nips.cc/paper/4824-imagenet-classification-with-deep-convolutional-neural-networks"));
+        service.addPaper(new Paper(id++, "GANs: Generative Adversarial Networks", "Machine Learning", 2014, 110000, "https://arxiv.org/abs/1406.2661"));
+        service.addPaper(new Paper(id++, "YOLO: Real-Time Object Detection", "Computer Vision", 2016, 35000, "https://arxiv.org/abs/1506.02640"));
+        service.addPaper(new Paper(id++, "Graph Neural Networks: A Review", "Artificial Intelligence", 2020, 15000, "https://arxiv.org/abs/1812.08434"));
+        service.addPaper(new Paper(id++, "Reinforcement Learning: An Introduction", "Machine Learning", 2018, 50000, "http://incompleteideas.net/book/the-book-2nd.html"));
+        service.addPaper(new Paper(id++, "Transformers in Vision: A Survey", "Computer Vision", 2021, 8000, "https://arxiv.org/abs/2012.12556"));
+        service.addPaper(new Paper(id++, "Neural Architecture Search", "Artificial Intelligence", 2019, 9000, "https://arxiv.org/abs/1808.05377"));
 
         service.addPaper(new Paper(id++, "MapReduce: Simplified Data Processing", "Cloud Computing", 2004, 50000));
         service.addPaper(new Paper(id++, "The Google File System", "Cloud Computing", 2003, 42000));

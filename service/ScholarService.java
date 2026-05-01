@@ -1,5 +1,6 @@
 package service;
 import java.util.*;
+import java.io.*;
 import model.*;
 import dsa.*;
 
@@ -30,6 +31,10 @@ public class ScholarService {
 
     private Deque<Map<String,Project>> projectHistory = new ArrayDeque<>();
     private Deque<Map<Integer,ReadingState>> stateHistory = new ArrayDeque<>();
+
+    public ScholarService() {
+        loadProjects();
+    }
 
     private void saveSnapshot(){
         Map<String,Project> projectClone = new HashMap<>();
@@ -216,6 +221,7 @@ public class ScholarService {
     public void createProject(String name){
         saveSnapshot();
         projects.putIfAbsent(name,new Project(name));
+        saveProjects();
     }
 
     public void addToProject(String name,int paperId){
@@ -233,6 +239,7 @@ public class ScholarService {
 
             unionFind.union(paperId,other);
         }
+        saveProjects();
     }
 
     public Set<Integer> getProjectPapers(String name){
@@ -248,6 +255,44 @@ public class ScholarService {
     public Set<String> getProjectNames(){
 
         return projects.keySet();
+    }
+
+    public void saveProjects() {
+        try (PrintWriter writer = new PrintWriter(new FileWriter("projects.txt"))) {
+            for (Map.Entry<String, Project> entry : projects.entrySet()) {
+                writer.println(entry.getKey() + ":" + String.join(",", entry.getValue().getPaperIds().stream().map(String::valueOf).toList()));
+            }
+        } catch (IOException e) {
+            System.err.println("Error saving projects: " + e.getMessage());
+        }
+    }
+
+    public void loadProjects() {
+        try (BufferedReader reader = new BufferedReader(new FileReader("projects.txt"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(":");
+                if (parts.length == 2) {
+                    String name = parts[0];
+                    String[] ids = parts[1].split(",");
+                    Project project = new Project(name);
+                    for (String id : ids) {
+                        try {
+                            int paperId = Integer.parseInt(id.trim());
+                            Paper paper = papers.get(paperId);
+                            if (paper != null) {
+                                project.addPaper(paper);
+                            }
+                        } catch (NumberFormatException e) {
+                            // skip invalid id
+                        }
+                    }
+                    projects.put(name, project);
+                }
+            }
+        } catch (IOException e) {
+            // file doesn't exist or error, ignore
+        }
     }
 
     public Paper getPaper(int id){

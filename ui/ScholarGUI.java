@@ -4,6 +4,7 @@ import service.*;
 import model.*;
 
 import javax.swing.*;
+import javax.swing.event.HyperlinkEvent;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -38,7 +39,7 @@ public class ScholarGUI extends JFrame {
     private JComboBox<String> domainCombo;
     private JComboBox<String> avlSortCombo;
 
-    private JTextArea detailArea;
+    private JEditorPane detailArea;
 
     private List<Paper> currentResults;
     private int selectedPaperId = -1;
@@ -362,10 +363,19 @@ public class ScholarGUI extends JFrame {
             }
         });
 
-        detailArea = new JTextArea();
+        detailArea = new JEditorPane();
         detailArea.setEditable(false);
-        detailArea.setLineWrap(true);
-        detailArea.setWrapStyleWord(true);
+        detailArea.setContentType("text/html");
+        detailArea.addHyperlinkListener(e -> {
+            if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
+                try {
+                    java.awt.Desktop.getDesktop().browse(e.getURL().toURI());
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(this, "Cannot open link: " + ex.getMessage());
+                }
+            }
+        });
+        detailArea.setContentType("text/html");
 
         center.add(new JScrollPane(paperList), BorderLayout.CENTER);
         center.add(new JScrollPane(detailArea), BorderLayout.SOUTH);
@@ -428,11 +438,19 @@ public class ScholarGUI extends JFrame {
                 JOptionPane.showMessageDialog(this, "Select a paper first");
                 return;
             }
-            String project = JOptionPane.showInputDialog(this, "Project Name");
-            if (project != null && !project.trim().isEmpty()) {
-                service.createProject(project.trim());
-                service.addToProject(project.trim(), selectedPaperId);
-                refreshProjects();
+            Set<String> projectNames = service.getProjectNames();
+            if (projectNames.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "No projects exist. Create a project first.");
+                return;
+            }
+            JComboBox<String> projectCombo = new JComboBox<>(projectNames.toArray(new String[0]));
+            int result = JOptionPane.showConfirmDialog(this, projectCombo, "Select Project", JOptionPane.OK_CANCEL_OPTION);
+            if (result == JOptionPane.OK_OPTION) {
+                String selectedProject = (String) projectCombo.getSelectedItem();
+                if (selectedProject != null) {
+                    service.addToProject(selectedProject, selectedPaperId);
+                    refreshProjects();
+                }
             }
         });
 
@@ -569,26 +587,32 @@ public class ScholarGUI extends JFrame {
         }
         StringBuilder sb = new StringBuilder();
 
-        sb.append("Title: ").append(p.title).append("\n");
-        sb.append("Domain: ").append(p.domain).append("\n");
-        sb.append("Year: ").append(p.year).append("\n");
-        sb.append("Stored Citations: ").append(p.citations).append("\n");
-        sb.append("Dynamic Citations: ").append(service.getDynamicCitationCount(p.id)).append("\n");
-        sb.append("Reading State: ").append(service.getState(p.id)).append("\n\n");
+        sb.append("<html><body>");
+        sb.append("<b>Title:</b> ").append(p.title).append("<br>");
+        sb.append("<b>Domain:</b> ").append(p.domain).append("<br>");
+        sb.append("<b>Year:</b> ").append(p.year).append("<br>");
+        sb.append("<b>Stored Citations:</b> ").append(p.citations).append("<br>");
+        sb.append("<b>Dynamic Citations:</b> ").append(service.getDynamicCitationCount(p.id)).append("<br>");
+        sb.append("<b>Reading State:</b> ").append(service.getState(p.id)).append("<br>");
+        if (!p.link.isEmpty()) {
+            sb.append("<b>Link:</b> <a href='").append(p.link).append("'>").append(p.link).append("</a><br>");
+        }
+        sb.append("<br>");
 
-        sb.append("Cites:\n");
+        sb.append("<b>Cites:</b><br>");
         for (Paper cited : service.getOutboundCitations(p.id)) {
-            sb.append("  - ").append(cited.title).append(" (" + cited.year + ")\n");
+            sb.append("  - ").append(cited.title).append(" (").append(cited.year).append(")<br>");
         }
-        sb.append("\nCited by:\n");
+        sb.append("<br><b>Cited by:</b><br>");
         for (Paper inbound : service.getInboundCitations(p.id)) {
-            sb.append("  - ").append(inbound.title).append(" (" + inbound.year + ")\n");
+            sb.append("  - ").append(inbound.title).append(" (").append(inbound.year).append(")<br>");
         }
+        sb.append("</body></html>");
 
         detailArea.setText(sb.toString());
     }
 
     private String formatPaperLine(Paper p) {
-        return p.id + ": " + p.title + " | " + p.domain + " | " + p.year + " | Citations: " + service.getDynamicCitationCount(p.id) + " | " + service.getState(p.id);
+        return p.title + " | " + p.domain + " | " + p.year + " | Citations: " + service.getDynamicCitationCount(p.id) + " | " + service.getState(p.id);
     }
 }
