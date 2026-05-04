@@ -158,30 +158,38 @@ public class ScholarService {
         return result;
     }
 
-    public List<Paper> search(String query){
-        query = query.toLowerCase();
+   public List<Paper> search(String query) {
 
-        Set<Integer> ids = new LinkedHashSet<>();
+    query = query.toLowerCase();
 
-        ids.addAll(trie.search(query));
+    Set<Integer> ids = new LinkedHashSet<>();
+
+    // Step 1: Trie (fast prefix)
+    List<Integer> trieResults = trie.search(query);
+    ids.addAll(trieResults);
+
+    // Step 2: If query is long or results are limited → expand using suffix
+    if(query.length() >= 4 || ids.size() < 5){
         ids.addAll(suffixArray.search(query));
-
-        if(ids.isEmpty()){
-            List<Paper> typo = typoTolerantSearch(query);
-            if(!typo.isEmpty()) return typo;
-        }
-
-        List<Paper> result = new ArrayList<>();
-
-        for(int id:ids){
-            result.add(papers.get(id));
-        }
-
-        // Sort by year in descending order (newest first)
-        result.sort((a,b)->Integer.compare(b.year,a.year));
-
-        return result;
     }
+
+    // Step 3: Fuzzy fallback
+    if(ids.isEmpty()){
+        List<Paper> typo = typoTolerantSearch(query);
+        if(!typo.isEmpty()) return typo;
+    }
+
+    // Step 4: Convert to papers
+    List<Paper> result = new ArrayList<>();
+    for(int id : ids){
+        Paper p = papers.get(id);
+        if(p != null) result.add(p);
+    }
+
+    result.sort((a,b)->Integer.compare(b.year,a.year));
+
+    return result;
+}
 
     public List<Paper> getTopKByCitations(int k){
         PriorityQueue<Paper> pq = new PriorityQueue<>((a,b)->getDynamicCitationCount(b.id)-getDynamicCitationCount(a.id));
