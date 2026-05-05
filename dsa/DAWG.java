@@ -6,28 +6,31 @@ public class DAWG {
 
     static class Node {
         Map<Character, Node> children = new HashMap<>();
+        boolean isEnd;
         Set<Integer> paperIds = new LinkedHashSet<>();
-        boolean end;
     }
 
     private Node root = new Node();
 
-    public void insert(String word, int paperId) {
-        word = word.toLowerCase();
-        Node current = root;
-        StringBuilder suffixBuilder = new StringBuilder();
+    // Insert WORD BY WORD (IMPORTANT FIX)
+    public void insert(String text, int paperId) {
+        text = text.toLowerCase();
+        String[] words = text.split("\\s+");
 
-        for (char c : word.toCharArray()) {
-            suffixBuilder.append(c);
-            current.paperIds.add(paperId);
-            current.children.putIfAbsent(c, new Node());
-            current = current.children.get(c);
-            current.paperIds.add(paperId);
+        for (String word : words) {
+            Node current = root;
+
+            for (char c : word.toCharArray()) {
+                current.children.putIfAbsent(c, new Node());
+                current = current.children.get(c);
+                current.paperIds.add(paperId);
+            }
+
+            current.isEnd = true;
         }
-
-        current.end = true;
     }
 
+    // Prefix search
     public List<Integer> search(String prefix) {
         prefix = prefix.toLowerCase();
         Node current = root;
@@ -42,25 +45,33 @@ public class DAWG {
         return new ArrayList<>(current.paperIds);
     }
 
-    public List<Integer> getSuffixMatches(String fragment) {
-        fragment = fragment.toLowerCase();
-        Set<Integer> result = new LinkedHashSet<>();
+    // Auto-complete suggestions (important feature)
+    public List<String> getSuggestions(String prefix) {
+        prefix = prefix.toLowerCase();
+        Node current = root;
 
-        traverse(root, new StringBuilder(), fragment, result);
+        for (char c : prefix.toCharArray()) {
+            if (!current.children.containsKey(c)) {
+                return Collections.emptyList();
+            }
+            current = current.children.get(c);
+        }
 
-        return new ArrayList<>(result);
+        List<String> results = new ArrayList<>();
+        dfs(current, new StringBuilder(prefix), results);
+        return results;
     }
 
-    private void traverse(Node node, StringBuilder path, String fragment, Set<Integer> result) {
-        if (node == null) return;
+    private void dfs(Node node, StringBuilder path, List<String> results) {
+        if (node == null || results.size() > 10) return;
 
-        if (path.toString().contains(fragment)) {
-            result.addAll(node.paperIds);
+        if (node.isEnd) {
+            results.add(path.toString());
         }
 
         for (Map.Entry<Character, Node> entry : node.children.entrySet()) {
             path.append(entry.getKey());
-            traverse(entry.getValue(), path, fragment, result);
+            dfs(entry.getValue(), path, results);
             path.deleteCharAt(path.length() - 1);
         }
     }

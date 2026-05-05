@@ -100,7 +100,7 @@ public class ScholarGUI extends JFrame {
         JButton compBtn = new JButton("Connected Component");
         JButton rollbackBtn = new JButton("Rollback");
         JButton clearBtn = new JButton("Clear Filters");
-        JButton dawgBtn = new JButton("DAWG Suggest");
+        JButton dawgBtn = new JButton("Autocomplete");
         JButton heapBtn = new JButton("FibHeap Top");
         JButton skipBtn = new JButton("SkipList Rank");
         JTextField versionField = new JTextField(3);
@@ -154,23 +154,33 @@ public class ScholarGUI extends JFrame {
 
         add(top, BorderLayout.NORTH);
 
-        searchBtn.addActionListener(e -> doSearch());
+        searchBtn.addActionListener(e -> {
+    doSearch();
+    List<String> suggestions = service.getDAWGSuggestions(searchField.getText());
+    if(!suggestions.isEmpty()){
+        JOptionPane.showMessageDialog(this,
+            "Did you mean:\n" + String.join("\n", suggestions));
+    }
+});
 
-        dawgBtn.addActionListener(e -> {
-            String q = searchField.getText().trim();
-            if(q.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Enter text for DAWG suffix match");
-                return;
-            }
-            List<Integer> ids = service.dawgSuffixMatches(q);
-            if(ids.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "No DAWG matches found");
-                return;
-            }
-            Set<Integer> idset = new LinkedHashSet<>(ids);
-            updateResultsByIds(idset);
-        });
+       dawgBtn.addActionListener(e -> {
+    String prefix = searchField.getText().trim();
 
+    if(prefix.isEmpty()){
+        JOptionPane.showMessageDialog(this, "Enter prefix for suggestions");
+        return;
+    }
+
+    List<String> suggestions = service.getDAWGSuggestions(prefix);
+
+    if(suggestions.isEmpty()){
+        JOptionPane.showMessageDialog(this, "No suggestions found");
+        return;
+    }
+
+    JOptionPane.showMessageDialog(this,
+            "Suggestions:\n" + String.join("\n", suggestions));
+});
         heapBtn.addActionListener(e -> {
             currentResults = service.getTopKByFibonacci(10);
             updateResults(currentResults);

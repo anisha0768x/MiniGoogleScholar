@@ -60,6 +60,7 @@ public class ScholarService {
         trie.insert(paper.title,paper.id);
         trie.insert(paper.domain,paper.id);
         dawg.insert(paper.title,paper.id);
+        dawg.insert(paper.domain, paper.id);
 
         suffixArray.indexPaper(paper.title,paper.id);
         suffixArray.indexPaper(paper.domain,paper.id);
@@ -95,14 +96,14 @@ public class ScholarService {
         }
         return titles;
     }
+    public List<String> getDAWGSuggestions(String prefix){
+    return dawg.getSuggestions(prefix);
+}
 
     public List<Paper> fuzzySearch(String query){
         return typoTolerantSearch(query);
     }
 
-    public List<Integer> dawgSuffixMatches(String fragment) {
-        return dawg.getSuffixMatches(fragment);
-    }
 
     public List<Paper> getTopKByFibonacci(int k){
         FibonacciHeap<Paper> heap = new FibonacciHeap<>(Comparator.comparingInt(a -> -getDynamicCitationCount(a.id)));
@@ -148,11 +149,16 @@ public class ScholarService {
         query=query.toLowerCase();
         List<Paper> result=new ArrayList<>();
         for(Paper p: papers.values()){
-            String title = p.title.toLowerCase();
-            int dist = levenshteinDistance(query, title);
-            if(dist<=Math.max(2, query.length()/5)){
-                result.add(p);
-            }
+           String[] words = p.title.toLowerCase().split("\\s+");
+
+for(String w : words){
+    int dist = levenshteinDistance(query, w);
+    if(dist <= Math.max(2, query.length()/5)){
+        result.add(p);
+        break;
+    }
+}
+          
         }
         result.sort((a,b)->Integer.compare(b.year,a.year));
         return result;
