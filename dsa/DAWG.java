@@ -12,7 +12,6 @@ public class DAWG {
 
     private Node root = new Node();
 
-    // Insert WORD BY WORD (IMPORTANT FIX)
     public void insert(String text, int paperId) {
         text = text.toLowerCase();
         String[] words = text.split("\\s+");
@@ -30,7 +29,7 @@ public class DAWG {
         }
     }
 
-    // Prefix search
+
     public List<Integer> search(String prefix) {
         prefix = prefix.toLowerCase();
         Node current = root;
@@ -44,8 +43,7 @@ public class DAWG {
 
         return new ArrayList<>(current.paperIds);
     }
-
-    // Auto-complete suggestions (important feature)
+    
     public List<String> getSuggestions(String prefix) {
         prefix = prefix.toLowerCase();
         Node current = root;

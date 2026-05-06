@@ -170,22 +170,17 @@ for(String w : words){
 
     Set<Integer> ids = new LinkedHashSet<>();
 
-    // Step 1: Trie (fast prefix)
     List<Integer> trieResults = trie.search(query);
     ids.addAll(trieResults);
 
-    // Step 2: If query is long or results are limited → expand using suffix
     if(query.length() >= 4 || ids.size() < 5){
         ids.addAll(suffixArray.search(query));
     }
 
-    // Step 3: Fuzzy fallback
     if(ids.isEmpty()){
         List<Paper> typo = typoTolerantSearch(query);
         if(!typo.isEmpty()) return typo;
     }
-
-    // Step 4: Convert to papers
     List<Paper> result = new ArrayList<>();
     for(int id : ids){
         Paper p = papers.get(id);

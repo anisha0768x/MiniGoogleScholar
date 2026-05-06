@@ -85,184 +85,274 @@ public class ScholarGUI extends JFrame {
         return menuBar;
     }
 
-    private void createTopBar() {
-        JPanel top = new JPanel();
-        top.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 8));
-        top.setBackground(new Color(248, 248, 248));
+private void createTopBar() {
+    JPanel top = new JPanel();
+    top.setLayout(new FlowLayout(FlowLayout.LEFT, 4, 4));
+    top.setBackground(new Color(248, 248, 248));
 
-        JLabel logo = new JLabel("<html><span style='color:#4285F4;'>M</span><span style='color:#DB4437;'>i</span><span style='color:#F4B400;'>n</span><span style='color:#0F9D58;'>i</span> <span style='color:#4285F4;'>S</span><span style='color:#DB4437;'>c</span><span style='color:#F4B400;'>h</span><span style='color:#0F9D58;'>o</span><span style='color:#4285F4;'>l</span><span style='color:#DB4437;'>a</span><span style='color:#F4B400;'>r</span></html>");
-        logo.setFont(new Font("Arial", Font.BOLD, 28));
+    JLabel logo = new JLabel("<html><span style='color:#4285F4;'>M</span><span style='color:#DB4437;'>i</span><span style='color:#F4B400;'>n</span><span style='color:#0F9D58;'>i</span> <span style='color:#4285F4;'>S</span><span style='color:#DB4437;'>c</span><span style='color:#F4B400;'>h</span><span style='color:#0F9D58;'>o</span><span style='color:#4285F4;'>l</span><span style='color:#DB4437;'>a</span><span style='color:#F4B400;'>r</span></html>");
+    logo.setFont(new Font("Arial", Font.BOLD, 5));
 
-        searchField = new JTextField(24);
+    searchField = new JTextField(18);
 
-        JButton searchBtn = new JButton("Search");
-        JButton topCitationBtn = new JButton("Top Citations");
-        JButton compBtn = new JButton("Connected Component");
-        JButton rollbackBtn = new JButton("Rollback");
-        JButton clearBtn = new JButton("Clear Filters");
-        JButton dawgBtn = new JButton("Autocomplete");
-        JButton heapBtn = new JButton("FibHeap Top");
-        JButton skipBtn = new JButton("SkipList Rank");
-        JTextField versionField = new JTextField(3);
-        JButton versionBtn = new JButton("Version View");
+    JButton searchBtn = new JButton("Search");
+    JButton topCitationBtn = new JButton("Top Cite");
+    JButton compBtn = new JButton("Component");
+    JButton clearBtn = new JButton("Clear");
+    JButton dawgBtn = new JButton("Suggest");
+    JButton heapBtn = new JButton("FibHeap");
+    JButton skipBtn = new JButton("SkipRank");
 
-        avlSortCombo = new JComboBox<>(new String[]{"AVL: None", "AVL: Year Asc", "AVL: Year Desc"});
+    JTextField versionField = new JTextField(2);
+    JButton versionBtn = new JButton("Version");
 
-        Color gBlue = new Color(66, 133, 244);
-        Color gRed = new Color(219, 68, 55);
-        Color gYellow = new Color(244, 180, 0);
-        Color gGreen = new Color(15, 157, 88);
+    avlSortCombo = new JComboBox<>(new String[]{
+            "AVL: None",
+            "AVL: Year Asc",
+            "AVL: Year Desc"
+    });
 
-        for (AbstractButton b : new AbstractButton[]{searchBtn, topCitationBtn, compBtn, rollbackBtn, clearBtn, dawgBtn, heapBtn, skipBtn, versionBtn}) {
-            b.setForeground(Color.WHITE);
-            b.setBackground(gBlue);
-            b.setFocusPainted(false);
-            b.setBorderPainted(false);
+    Dimension smallBtn = new Dimension(70, 28);
+
+    for (AbstractButton b : new AbstractButton[]{
+            searchBtn,
+            topCitationBtn,
+            compBtn,
+            clearBtn,
+            dawgBtn,
+            heapBtn,
+            skipBtn,
+            versionBtn
+    }) {
+        b.setPreferredSize(smallBtn);
+        b.setFont(new Font("Arial", Font.PLAIN, 11));
+    }
+
+    Color gBlue = new Color(66, 133, 244);
+    Color gRed = new Color(219, 68, 55);
+    Color gYellow = new Color(244, 180, 0);
+    Color gGreen = new Color(15, 157, 88);
+
+    for (AbstractButton b : new AbstractButton[]{
+            searchBtn,
+            topCitationBtn,
+            compBtn,
+            clearBtn,
+            dawgBtn,
+            heapBtn,
+            skipBtn,
+            versionBtn
+    }) {
+        b.setForeground(Color.WHITE);
+        b.setBackground(gBlue);
+        b.setFocusPainted(false);
+        b.setBorderPainted(false);
+    }
+
+    dawgBtn.setBackground(gRed);
+    heapBtn.setBackground(gYellow);
+    skipBtn.setBackground(gGreen);
+
+    sortByCombo = new JComboBox<>(new String[]{
+            "Relevance",
+            "Year Desc",
+            "Year Asc",
+            "Citations"
+    });
+
+    yearCombo = new JComboBox<>(new String[]{
+            "Any Time",
+            "2023",
+            "2022",
+            "2021",
+            "2020",
+            "2019",
+            "2018",
+            "2017",
+            "2016",
+            "2015",
+            "Older"
+    });
+
+    domainCombo = new JComboBox<>(buildDomainFilterOptions());
+
+    top.add(logo);
+    top.add(new JLabel("Query:"));
+    top.add(searchField);
+    top.add(searchBtn);
+    top.add(topCitationBtn);
+    top.add(compBtn);
+
+    top.add(new JLabel("AVL:"));
+    top.add(avlSortCombo);
+
+    top.add(dawgBtn);
+    top.add(heapBtn);
+    top.add(skipBtn);
+
+    top.add(new JLabel("Ver:"));
+    top.add(versionField);
+
+    top.add(versionBtn);
+
+    top.add(new JLabel("Domain:"));
+    top.add(domainCombo);
+
+    top.add(clearBtn);
+
+    add(top, BorderLayout.NORTH);
+
+    searchBtn.addActionListener(e -> {
+        doSearch();
+        List<String> suggestions = service.getDAWGSuggestions(searchField.getText());
+
+        if (!suggestions.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Did you mean:\n" + String.join("\n", suggestions)
+            );
+        }
+    });
+
+    dawgBtn.addActionListener(e -> {
+        String prefix = searchField.getText().trim();
+
+        if (prefix.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter prefix for suggestions");
+            return;
         }
 
-        dawgBtn.setBackground(gRed);
-        heapBtn.setBackground(gYellow);
-        skipBtn.setBackground(gGreen);
-        versionBtn.setBackground(gBlue);
+        List<String> suggestions = service.getDAWGSuggestions(prefix);
 
-        sortByCombo = new JComboBox<>(new String[]{"Relevance", "Year Desc", "Year Asc", "Citations"});
-        yearCombo = new JComboBox<>(new String[]{"Any Time", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016", "2015", "Older"});
-        domainCombo = new JComboBox<>(buildDomainFilterOptions());
+        if (suggestions.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No suggestions found");
+            return;
+        }
 
-        top.add(logo);
-        top.add(new JLabel("Query:"));
-        top.add(searchField);
-        top.add(searchBtn);
-        top.add(topCitationBtn);
-        top.add(compBtn);
-        top.add(new JLabel("AVL Sort:"));
-        top.add(avlSortCombo);
-        top.add(dawgBtn);
-        top.add(heapBtn);
-        top.add(skipBtn);
-        top.add(new JLabel("Ver:"));
-        top.add(versionField);
-        top.add(versionBtn);
-        top.add(rollbackBtn);
-        top.add(new JLabel("Sort by:"));
-        top.add(sortByCombo);
-        top.add(new JLabel("Time:"));
-        top.add(yearCombo);
-        top.add(new JLabel("Domain:"));
-        top.add(domainCombo);
-        top.add(clearBtn);
+        JOptionPane.showMessageDialog(
+                this,
+                "Suggestions:\n" + String.join("\n", suggestions)
+        );
+    });
 
-        add(top, BorderLayout.NORTH);
+    heapBtn.addActionListener(e -> {
+        currentResults = service.getTopKByFibonacci(10);
+        updateResults(currentResults);
 
-        searchBtn.addActionListener(e -> {
-    doSearch();
-    List<String> suggestions = service.getDAWGSuggestions(searchField.getText());
-    if(!suggestions.isEmpty()){
-        JOptionPane.showMessageDialog(this,
-            "Did you mean:\n" + String.join("\n", suggestions));
-    }
-});
+        JOptionPane.showMessageDialog(
+                this,
+                "Top 10 papers from Fibonacci Heap shown"
+        );
+    });
 
-       dawgBtn.addActionListener(e -> {
-    String prefix = searchField.getText().trim();
+    skipBtn.addActionListener(e -> {
+        if (selectedPaperId == -1) {
+            JOptionPane.showMessageDialog(this, "Select a paper first");
+            return;
+        }
 
-    if(prefix.isEmpty()){
-        JOptionPane.showMessageDialog(this, "Enter prefix for suggestions");
-        return;
-    }
+        Paper selected = service.getPaper(selectedPaperId);
+        int rank = service.getPaperRankInSkipList(selected);
 
-    List<String> suggestions = service.getDAWGSuggestions(prefix);
+        JOptionPane.showMessageDialog(
+                this,
+                "SkipList rank: " + rank
+        );
+    });
 
-    if(suggestions.isEmpty()){
-        JOptionPane.showMessageDialog(this, "No suggestions found");
-        return;
-    }
+    versionBtn.addActionListener(e -> {
+        try {
+            int version = Integer.parseInt(versionField.getText().trim());
 
-    JOptionPane.showMessageDialog(this,
-            "Suggestions:\n" + String.join("\n", suggestions));
-});
-        heapBtn.addActionListener(e -> {
-            currentResults = service.getTopKByFibonacci(10);
-            updateResults(currentResults);
-            JOptionPane.showMessageDialog(this, "Top 10 papers from Fibonacci Heap ranking shown");
-        });
+            List<Paper> snapshot =
+                    service.getAllPapersFromPersistentVersion(version);
 
-        skipBtn.addActionListener(e -> {
-            if (selectedPaperId == -1){
-                JOptionPane.showMessageDialog(this, "Select a paper first");
-                return;
-            }
-            Paper selected = service.getPaper(selectedPaperId);
-            int rank = service.getPaperRankInSkipList(selected);
-            JOptionPane.showMessageDialog(this, "SkipList rank for selected paper: " + rank);
-        });
-
-        versionBtn.addActionListener(e -> {
-            try {
-                int version = Integer.parseInt(versionField.getText().trim());
-                List<Paper> snapshot = service.getAllPapersFromPersistentVersion(version);
-                if(snapshot.isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "No snapshot found for version " + version);
-                } else {
-                    currentResults = snapshot;
-                    updateResults(currentResults);
-                    JOptionPane.showMessageDialog(this, "Loaded snapshot version " + version);
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Enter a valid numeric snapshot version");
-            }
-        });
-
-        topCitationBtn.addActionListener(e -> {
-            currentResults = service.getTopKByCitations(25);
-            updateResults(currentResults);
-        });
-
-        avlSortCombo.addActionListener(e -> {
-            String choice = (String) avlSortCombo.getSelectedItem();
-            if (choice == null || "AVL: None".equals(choice)) return;
-            switch (choice) {
-                case "AVL: Year Asc" -> currentResults = service.getPapersByYearAsc();
-                case "AVL: Year Desc" -> currentResults = service.getPapersByYearDesc();
-                default -> currentResults = service.getAllPapers();
-            }
-            applyFilters();
-        });
-
-        compBtn.addActionListener(e -> {
-            if (selectedPaperId == -1) {
-                JOptionPane.showMessageDialog(this, "Select a paper first to view its connected component in UnionFind.");
-                return;
-            }
-            List<Paper> comp = service.getConnectedComponent(selectedPaperId);
-            currentResults = comp;
-            updateResults(currentResults);
-            JOptionPane.showMessageDialog(this, "Connected component size: " + comp.size() + " (Union-Find)");
-        });
-
-        rollbackBtn.addActionListener(e -> {
-            if (service.rollback()) {
-                currentResults = service.getAllPapers();
-                updateResults(currentResults);
-                JOptionPane.showMessageDialog(this, "Rollback successful to previous state.");
+            if (snapshot.isEmpty()) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "No snapshot found"
+                );
             } else {
-                JOptionPane.showMessageDialog(this, "No rollback history available.");
+                currentResults = snapshot;
+                updateResults(currentResults);
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Loaded version " + version
+                );
             }
-        });
 
-        clearBtn.addActionListener(e -> {
-            searchField.setText("");
-            yearCombo.setSelectedItem("Any Time");
-            domainCombo.setSelectedItem("Any Domain");
-            currentResults = service.getAllPapers();
-            updateResults(currentResults);
-        });
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Enter valid version number"
+            );
+        }
+    });
 
-        java.awt.event.ActionListener refreshFilter = e -> applyFilters();
-        sortByCombo.addActionListener(refreshFilter);
-        yearCombo.addActionListener(refreshFilter);
-        domainCombo.addActionListener(refreshFilter);
-    }
+    topCitationBtn.addActionListener(e -> {
+        currentResults = service.getTopKByCitations(25);
+        updateResults(currentResults);
+    });
+
+    avlSortCombo.addActionListener(e -> {
+        String choice = (String) avlSortCombo.getSelectedItem();
+
+        if (choice == null || "AVL: None".equals(choice))
+            return;
+
+        switch (choice) {
+            case "AVL: Year Asc" ->
+                    currentResults = service.getPapersByYearAsc();
+
+            case "AVL: Year Desc" ->
+                    currentResults = service.getPapersByYearDesc();
+
+            default ->
+                    currentResults = service.getAllPapers();
+        }
+
+        applyFilters();
+    });
+
+    compBtn.addActionListener(e -> {
+        if (selectedPaperId == -1) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Select a paper first"
+            );
+            return;
+        }
+
+        List<Paper> comp =
+                service.getConnectedComponent(selectedPaperId);
+
+        currentResults = comp;
+        updateResults(currentResults);
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Component size: " + comp.size()
+        );
+    });
+
+
+    clearBtn.addActionListener(e -> {
+        searchField.setText("");
+        yearCombo.setSelectedItem("Any Time");
+        domainCombo.setSelectedItem("Any Domain");
+
+        currentResults = service.getAllPapers();
+        updateResults(currentResults);
+    });
+
+    java.awt.event.ActionListener refreshFilter =
+            e -> applyFilters();
+
+    sortByCombo.addActionListener(refreshFilter);
+    yearCombo.addActionListener(refreshFilter);
+    domainCombo.addActionListener(refreshFilter);
+}
 
     private void createLeftSidebar() {
         JPanel left = new JPanel();

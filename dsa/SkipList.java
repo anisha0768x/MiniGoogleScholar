@@ -98,31 +98,31 @@ public class SkipList<T> {
         return rank;
     }
 
-    public T select(int rank) {
-        if (rank < 1 || rank > size) return null;
-        Node x = head;
-        int idx = 0;
+//     public T select(int rank) {
+//         if (rank < 1 || rank > size) return null;
+//         Node x = head;
+//         int idx = 0;
 
-        for (int i = level - 1; i >= 0; i--) {
-            while (x.next[i] != null && idx + 1 <= rank - 1) {
-                x = x.next[i];
-                idx++;
-            }
-        }
-        return x.next[0] != null ? x.next[0].value : null;
-    }
+//         for (int i = level - 1; i >= 0; i--) {
+//             while (x.next[i] != null && idx + 1 <= rank - 1) {
+//                 x = x.next[i];
+//                 idx++;
+//             }
+//         }
+//         return x.next[0] != null ? x.next[0].value : null;
+//     }
 
-    public int size() {
-        return size;
-    }
+//     public int size() {
+//         return size;
+//     }
 
-    public List<T> toList() {
-        List<T> list = new ArrayList<>();
-        Node x = head.next[0];
-        while (x != null) {
-            list.add(x.value);
-            x = x.next[0];
-        }
-        return list;
-    }
+//     public List<T> toList() {
+//         List<T> list = new ArrayList<>();
+//         Node x = head.next[0];
+//         while (x != null) {
+//             list.add(x.value);
+//             x = x.next[0];
+//         }
+//         return list;
+//     }
 }
